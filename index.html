@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Image Resizer &amp; Converter</title>
+<meta name="claude:search" content="Image resizer and format converter that runs in the browser. Drag and drop or upload one or many images, change size, shape (circle, square, rounded) and output format (JPG, PNG, WebP), then download one by one or as a ZIP. Similar to a bulk image converter tool.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<main>
+<h1>Image Resizer &amp; Converter</h1>
+<p class="sub">Add one or many images, pick size, shape and format, then download. Everything runs in your browser; nothing is uploaded.</p>
+
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Add images">
+<b>Drag and drop images here</b><br><span class="sub">or click to choose files (JPG, PNG, WebP, GIF, BMP, AVIF, SVG)</span>
+<input type="file" id="file" accept="image/*" multiple class="hide">
+</div>
+
+<section class="panel" aria-label="Settings">
+<div><label for="fmt">Output format</label>
+<select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp" selected>WebP</option></select></div>
+<div id="qbox"><label for="q">Quality: <span id="qv">85</span>%</label><input type="range" id="q" min="10" max="100" value="85"></div>
+<div><label for="mode">Size</label>
+<select id="mode"><option value="orig">Keep original</option><option value="custom">Custom (pixels)</option><option value="pct">Percentage</option></select></div>
+<div id="custom" class="hide"><label>Width × Height (px)</label>
+<div class="row"><input type="number" id="w" min="1" placeholder="Width" aria-label="Width"><input type="number" id="h" min="1" placeholder="Height" aria-label="Height"></div>
+<label class="chk" style="margin-top:6px"><input type="checkbox" id="lock" checked> Keep aspect ratio</label></div>
+<div id="pctbox" class="hide"><label for="pct">Scale: <span id="pv">50</span>%</label><input type="range" id="pct" min="5" max="300" value="50"></div>
+<div><label for="shape">Shape</label>
+<select id="shape"><option value="rect">Original (rectangle)</option><option value="square">Square (centre crop)</option><option value="circle">Circle</option><option value="ellipse">Ellipse</option><option value="round">Rounded corners</option><option value="custom">Custom shape (you adjust)</option></select></div>
+<div><label for="fit">Image fit</label>
+<select id="fit"><option value="whole">Show whole image (no cut)</option><option value="fill">Fill shape (crops edges)</option></select></div>
+<div id="ratbox" class="hide"><label>Shape ratio (width : height)</label>
+<div class="row"><input type="number" id="rw" min="1" value="4" aria-label="Ratio width"><input type="number" id="rh" min="1" value="3" aria-label="Ratio height"></div></div>
+<div id="rbox" class="hide"><label for="rad">Corner radius: <span id="rv">20</span>%</label><input type="range" id="rad" min="1" max="50" value="20"></div>
+<div id="bgbox"><label for="bg">Empty area colour (JPG)</label><input type="color" id="bg" value="#ffffff"><span class="meta" id="bgnote"></span></div>
+</section>
+
+<section class="panel" aria-label="Background and blur">
+<div><label for="bgm">Background</label>
+<select id="bgm"><option value="keep">Keep as it is</option><option value="remove">Remove (transparent)</option><option value="color">Change to a colour</option><option value="image">Change to an image</option></select></div>
+<div id="methbox" class="hide"><label for="meth">Removal method</label>
+<select id="meth"><option value="plain">Plain background (instant)</option><option value="ai">Smart AI (any background)</option></select></div>
+<div id="tolbox" class="hide"><label for="tol">Sensitivity: <span id="tv">30</span>%</label><input type="range" id="tol" min="1" max="100" value="30"></div>
+<div id="kcbox" class="hide"><label for="kc">Background colour to remove</label>
+<div class="row"><input type="color" id="kc" value="#ffffff"><label class="chk"><input type="checkbox" id="auto" checked> Auto</label></div></div>
+<div id="softbox" class="hide"><label for="soft">Edge softness: <span id="sv">2</span>px</label><input type="range" id="soft" min="0" max="10" value="2"></div>
+<div id="ncbox" class="hide"><label for="nc">New background colour</label><input type="color" id="nc" value="#dbeafe"></div>
+<div id="nibox" class="hide"><label for="ni">New background image</label><input type="file" id="ni" accept="image/*"></div>
+<div><label for="bt">Blur</label>
+<select id="bt"><option value="none">Off</option><option value="all">Whole image</option><option value="bg">Background only</option></select></div>
+<div id="blbox" class="hide"><label for="bl">Blur amount: <span id="bv">30</span>%</label><input type="range" id="bl" min="0" max="100" value="30"></div>
+</section>
+
+<div class="bar" id="bar" hidden>
+<span class="meta" id="count"></span>
+<span class="row"><button class="ghost" id="clear">Clear all</button><button id="zip">Download all (ZIP)</button></span>
+</div>
+<div class="list" id="list"></div>
+</main>
+
+<div class="modal hide" id="modal" role="dialog" aria-label="Crop image"><div class="mbox">
+<div class="stage"><img id="cimg" alt=""><div id="cbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+<div class="row" style="margin-top:12px;flex-wrap:wrap">
+<select id="car" style="width:auto" aria-label="Crop ratio"><option value="free">Free</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="1.7778">16:9</option><option value="0.75">3:4</option></select>
+<button class="ghost" id="creset">Reset</button><button class="ghost" id="ccancel">Cancel</button><button id="capply">Apply crop</button></div>
+</div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
